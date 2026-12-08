@@ -1,0 +1,233 @@
+# config/playbook.yaml
+# The operator playbook: what to DO when a kind of problem shows up. Read by src/day2/recommender_agent.py.
+#
+# Where this comes from: this is OUR hand written domain knowledge, from general HPC and
+# Blue Gene operations practice (drain a bad node, open a hardware ticket, restart the job...).
+# It is NOT taken from IBM, LLNL or Bosch documents. It is short and generic on purpose:
+# no part numbers, no made up command names. The only service names used (ciod, ciodb,
+# mmcs_server, idoproxy) are the ones that appear in the BGL log messages themselves.
+#
+# How a rule is matched (strongest first):
+#   alert_types     BGL alert label of the incident (e.g. KERNDTLB). Only incidents have these,
+#                   because labels are never used for anomalies or forecasts.
+#   event_keywords  lowercase pieces of text looked for inside the log event text
+#                   (e.g. "machine check" matches "machine check interrupt").
+#   categories      plain category names, must be the same words as `alert_categories` in config.yaml.
+#   fallback: true  the GENERIC rule, used only when no other rule matches.
+#
+# Each action has:
+#   action           one short sentence, what the operator does
+#   detail           one short sentence, how or why
+#   expected_impact  what gets better if the action is done
+#   preventive       true = also makes sense BEFORE anything has failed (used for forecast warnings)
+#
+# default_urgency (now / soon / watch) is used for a warning only when the Forecaster gives no time estimate.
+
+rules:
+  - id: PB-MEM-01
+    name: Memory, cache, TLB or machine check error on a compute node
+    match:
+      # data TLB error, data storage interrupt, machine check (L2/L3 cache parity), DDR bit steering,
+      # instruction TLB error, and the MMCS "L3 major internal error" line
+      alert_types: [KERNDTLB, KERNSTOR, KERNMC, KERNBIT, KERNTLBE, MMCS]
+      categories: [kernel / compute node]
+      event_keywords: [machine check, tlb error, data storage interrupt, parity error, dcache,
+                       l3 major internal error, ddr error, bit steering, ce sym]
+    actions:
+      - action: Drain the affected compute node so no new job is placed on it.
+        detail: Let running work finish or move it, then keep the node out of the scheduler.
+        expected_impact: Stops new jobs from crashing on suspect memory or cache.
+        preventive: true
+      - action: Open a hardware ticket for the node card with the node id and the error lines.
+        detail: Attach the first error lines and their times so the technician can run memory tests.
+        expected_impact: Gets the failing memory or processor tested and fixed.
+        preventive: true
+      - action: If the same node card fails again, reseat or replace the node card.
+        detail: A repeat on the same card points to a hardware fault, not a one time event.
+        expected_impact: Removes a failing part that keeps causing crashes.
+        preventive: false
+    default_urgency: now
+
+  - id: PB-KERN-01
+    name: Compute node kernel terminated, panicked or hit an rts error
+    match:
+      # kernel terminated, kernel panic, rts panic, rts assertion, program interrupt,
+      # floating point unavailable, microloader assertion (boot), external input interrupt
+      alert_types: [KERNTERM, KERNPAN, KERNRTSP, KERNRTSA, KERNPROG, KERNFLOAT, KERNMICRO, KERNEXT]
+      categories: [kernel / compute node]
+      event_keywords: [kernel panic, rts panic, kernel terminated, rts assertion, program interrupt,
+                       microloader assertion, floating point unavailable, bad message header]
+    actions:
+      - action: Drain the affected compute node so no new job lands on it.
+        detail: Keep it drained until the cause is known.
+        expected_impact: Stops more jobs from failing on the same node.
+        preventive: true
+      - action: Collect the core dump and the kernel log lines of the failed job.
+        detail: They show whether the crash came from the application or from the node.
+        expected_impact: Lets support decide between a software fix and a hardware ticket.
+        preventive: false
+      - action: Restart or resubmit the failed job on healthy nodes.
+        detail: Use the last checkpoint if the job has one.
+        expected_impact: Gets the user's work running again.
+        preventive: false
+    default_urgency: now
+
+  - id: PB-IO-01
+    name: Filesystem mount or I/O node problem
+    match:
+      # Lustre mount failed, unable to mount filesystem, chdir Input/output error, no ethernet link
+      alert_types: [KERNMNTF, KERNMNT, APPOUT, KERNNOETH]
+      categories: []
+      event_keywords: [mount, lustre, filesystem, input/output error, ethernet link]
+    actions:
+      - action: Check that the I/O node and the filesystem server are up and reachable.
+        detail: Start with the I/O nodes named in the error lines.
+        expected_impact: Finds out whether the storage or the I/O node is the broken part.
+        preventive: true
+      - action: Remount the filesystem on the affected I/O nodes.
+        detail: Do it only after the filesystem server answers again.
+        expected_impact: Jobs can read and write their files again.
+        preventive: false
+      - action: Check the network path between the I/O nodes and the storage servers.
+        detail: A missing ethernet link on an I/O node also cuts it off from storage.
+        expected_impact: Fixes the cause when many I/O nodes fail at the same time.
+        preventive: true
+    default_urgency: now
+
+  - id: PB-APP-01
+    name: ciod lost its connection to the job
+    match:
+      # failed to read message prefix, connection reset by peer, connection timed out, link has been severed
+      alert_types: [APPREAD, APPSEV, APPRES, APPTO]
+      categories: [application / job]
+      event_keywords: [ciostream, message prefix, control stream, link has been severed,
+                       connection reset, connection timed out]
+    actions:
+      - action: Restart the failed job, and if many jobs fail restart ciod on the affected I/O node.
+        detail: Many failures at once point to the I/O node, one failure points to the job.
+        expected_impact: Gets jobs running again.
+        preventive: false
+      - action: Check that the I/O node is up and its link to the compute nodes is healthy.
+        detail: ciod runs on the I/O node and talks to the compute nodes of its partition.
+        expected_impact: Finds the broken I/O node or link before more jobs fail.
+        preventive: true
+      - action: If the same I/O node fails again, take it out of service and open a ticket.
+        detail: Keep its partition free until the ticket is closed.
+        expected_impact: Stops one bad I/O node from killing job after job.
+        preventive: true
+    default_urgency: now
+
+  - id: PB-APP-02
+    name: Job could not start because of a node map, program or resource error
+    match:
+      # Error creating node map: cannot allocate memory / busy / no child processes / temporarily unavailable
+      alert_types: [APPALLOC, APPBUSY, APPCHILD, APPUNAV]
+      categories: [application / job]
+      event_keywords: [node map, program image, cannot allocate memory, resource busy,
+                       temporarily unavailable, no child processes, no such file or directory]
+    actions:
+      - action: Check that the job's map file and program exist and can be read from the I/O node.
+        detail: The error line names the file ciod could not use.
+        expected_impact: Fixes the most common reason a job fails at start.
+        preventive: false
+      - action: Check free memory and process limits on the I/O node.
+        detail: Cannot allocate memory, busy and no child processes all point to a full I/O node.
+        expected_impact: Lets the next job start on that I/O node.
+        preventive: true
+      - action: Resubmit the job once the file or the I/O node is fixed.
+        detail: Tell the user which file or limit caused the failure.
+        expected_impact: Gets the user's work running.
+        preventive: false
+    default_urgency: soon
+
+  - id: PB-LINK-01
+    name: Torus or tree network link, or link card problem
+    match:
+      # link card iap / pap failed, port disconnected, bll_clear_port failed, uncorrectable torus error,
+      # error receiving packet on tree network
+      alert_types: [LINKIAP, LINKPAP, LINKDISC, LINKBLL, APPTORUS, KERNREC]
+      categories: [torus link card]
+      event_keywords: [torus, link card, midplaneswitchcontroller, port disconnected,
+                       tree network, tree receiver, iap failed, pap failed]
+    actions:
+      - action: Check the torus links and the link card of the affected midplane.
+        detail: Look for the same link card or port in the earlier error lines.
+        expected_impact: Finds the broken link before jobs that span it fail.
+        preventive: true
+      - action: Drain the midplane or route new jobs away from it until the links are healthy.
+        detail: Jobs that use a bad link fail or hang.
+        expected_impact: Keeps new jobs off the broken part of the network.
+        preventive: true
+      - action: Open a hardware ticket to reseat or replace the link card or cable if errors repeat.
+        detail: Include the midplane, the port and the times of the errors.
+        expected_impact: Removes the faulty part for good.
+        preventive: false
+    default_urgency: soon
+
+  - id: PB-POW-01
+    name: Power or environment problem
+    match:
+      # power deactivated, power good signal deactivated, power module fault, temperature over limit
+      alert_types: [KERNPOW, KERNSERV, MONPOW]
+      categories: [environment monitor]
+      event_keywords: [power, temperature, over limit, fan, voltage]
+    actions:
+      - action: Check the power supply and power modules of the affected node card or link card.
+        detail: The error line usually names the card or the module.
+        expected_impact: Finds the power fault that switched the hardware off.
+        preventive: true
+      - action: Check the room and rack environment (temperature and cooling).
+        detail: Several cards losing power together points to the rack, not one card.
+        expected_impact: Prevents more hardware from shutting down from heat.
+        preventive: true
+      - action: Open a hardware ticket for the power module and keep that hardware drained until fixed.
+        detail: A service action is needed to replace a power part.
+        expected_impact: Hardware comes back safely instead of failing again.
+        preventive: false
+    default_urgency: now
+
+  - id: PB-CTRL-01
+    name: Control system or service node software problem
+    match:
+      # ciodb / mmcs_server exited, idoproxy or MailboxMonitor socket closed or connection lost,
+      # monitor caught a java exception
+      alert_types: [MASABNORM, MASNORM, KERNSOCK, KERNCON, MONILL, MONNULL]
+      categories: [machine service (bglmaster), control system (MMCS)]
+      event_keywords: [mmcs_server, ciodb, exited abnormally, idoproxy, ido packet timeout,
+                       bglerr_ido, mailboxmonitor, service card, monitor caught]
+    actions:
+      - action: Check that the control services named in the log (mmcs_server, ciodb, idoproxy) are running again.
+        detail: They are normally restarted automatically after a crash.
+        expected_impact: Job launch and hardware monitoring work again.
+        preventive: true
+      - action: Check the service node and its control network link to the node, link and service cards.
+        detail: A lost connection to the cards also stops error reporting.
+        expected_impact: Restores visibility of the hardware.
+        preventive: true
+      - action: If the service keeps crashing, open a software ticket with the service node logs.
+        detail: Include the crash times and the exit signal from the log.
+        expected_impact: Gets the root cause fixed instead of restarting again and again.
+        preventive: false
+    default_urgency: soon
+
+  - id: PB-GEN-01
+    name: Generic fallback
+    fallback: true
+    match:
+      alert_types: []
+      categories: []
+      event_keywords: []
+    actions:
+      - action: Look at the first severe lines on the affected midplane to find which part failed.
+        detail: The earliest severe line is usually closest to the cause.
+        expected_impact: Turns an unknown problem into a known one.
+        preventive: true
+      - action: Drain the affected nodes if errors keep coming, and restart failed jobs elsewhere.
+        detail: Do not wait for the cause before protecting new jobs.
+        expected_impact: Limits the damage while the cause is found.
+        preventive: true
+      - action: Open a ticket with the time range, location and sample lines if the cause is still unclear.
+        detail: The ticket keeps a record if the problem comes back.
+        expected_impact: The problem is tracked instead of forgotten.
+        preventive: false
+    default_urgency: watch
