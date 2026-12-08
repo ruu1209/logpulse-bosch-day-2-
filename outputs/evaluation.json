@@ -1,0 +1,104 @@
+{
+  "test_days": 85.87,
+  "test_windows": 24731,
+  "abnormal_test_windows": 317,
+  "abnormal_share": 0.013,
+  "window_level": {
+    "z-score alone": {
+      "alarms": 500,
+      "true_positives": 263,
+      "false_positives": 237,
+      "false_negatives": 54,
+      "precision": 0.526,
+      "recall": 0.83,
+      "f1": 0.644,
+      "false_alarms_per_day": 2.76
+    },
+    "Isolation Forest alone": {
+      "alarms": 188,
+      "true_positives": 138,
+      "false_positives": 50,
+      "false_negatives": 179,
+      "precision": 0.734,
+      "recall": 0.435,
+      "f1": 0.547,
+      "false_alarms_per_day": 0.58
+    },
+    "either detector (before Skeptic)": {
+      "alarms": 516,
+      "true_positives": 263,
+      "false_positives": 253,
+      "false_negatives": 54,
+      "precision": 0.51,
+      "recall": 0.83,
+      "f1": 0.631,
+      "false_alarms_per_day": 2.95
+    },
+    "Skeptic CONFIRM": {
+      "alarms": 250,
+      "true_positives": 166,
+      "false_positives": 84,
+      "false_negatives": 151,
+      "precision": 0.664,
+      "recall": 0.524,
+      "f1": 0.586,
+      "false_alarms_per_day": 0.98
+    },
+    "Skeptic CONFIRM or WATCH": {
+      "alarms": 509,
+      "true_positives": 263,
+      "false_positives": 246,
+      "false_negatives": 54,
+      "precision": 0.517,
+      "recall": 0.83,
+      "f1": 0.637,
+      "false_alarms_per_day": 2.86
+    }
+  },
+  "episode_level": {
+    "test_episodes": 189,
+    "CONFIRM or WATCH": {
+      "episodes_with_alarm_in_60min_before": 17,
+      "share": 0.09,
+      "median_lead_minutes": 35.3,
+      "episodes_with_alarm_during_episode": 165,
+      "chance_share_random_time": 0.147
+    },
+    "CONFIRM": {
+      "episodes_with_alarm_in_60min_before": 3,
+      "share": 0.016,
+      "median_lead_minutes": 41.2,
+      "episodes_with_alarm_during_episode": 116,
+      "chance_share_random_time": 0.087
+    }
+  },
+  "run": "full file, 4,747,963 lines",
+  "lines_read": 4747963,
+  "z_threshold": 3.5,
+  "iforest_threshold_p99_train": 0.745,
+  "iforest_features": [
+    "total",
+    "errors",
+    "error_rate",
+    "unique_templates",
+    "new_templates"
+  ],
+  "candidates": 1803,
+  "verdicts_all": {
+    "CONFIRM": 788,
+    "WATCH": 1002,
+    "REJECT": 13
+  },
+  "verdicts_test": {
+    "CONFIRM": 250,
+    "WATCH": 259,
+    "REJECT": 7
+  },
+  "early_signals": {
+    "train_episodes": 343,
+    "pre_window_hours": 343.0,
+    "other_train_hours": 2748.4,
+    "min_count": 20,
+    "coverage_min_ratio": 2.0
+  }
+}

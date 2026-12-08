@@ -1,0 +1,666 @@
+{
+  "run": "full file, 4,747,963 lines",
+  "lines_read": 4747963,
+  "route": "detailed",
+  "agents": {
+    "sentinel": {
+      "status": "ok",
+      "runtime_s": 39.19
+    },
+    "pathologist": {
+      "status": "ok",
+      "runtime_s": 7.36
+    },
+    "router": {
+      "status": "ok",
+      "runtime_s": 0.0
+    },
+    "findings_detailed": {
+      "status": "ok",
+      "runtime_s": 0.04
+    }
+  },
+  "dataset": {
+    "run": "full file, 4,747,963 lines",
+    "lines_read": 4747963,
+    "parsed_lines": 4747953,
+    "quarantined_lines": 10,
+    "quarantine_reasons": {
+      "fields_shifted_or_corrupt": 10
+    },
+    "repaired_lines_missing_type": 306,
+    "time_start": "2005-06-03 15:42:50.363779",
+    "time_end": "2006-01-04 08:00:05.233639",
+    "time_range_days": 214.68,
+    "train_end": "2005-10-10 11:05:11.285695",
+    "unique_nodes": 69252,
+    "component_counts": {
+      "KERNEL": 4324957,
+      "APP": 228536,
+      "DISCOVERY": 97172,
+      "MMCS": 88930,
+      "HARDWARE": 5148,
+      "MONITOR": 1681,
+      "LINKCARD": 1170,
+      "CMCS": 211,
+      "BGLMASTER": 145,
+      "SERV_NET": 3
+    },
+    "level_counts": {
+      "INFO": 3735813,
+      "FATAL": 855501,
+      "ERROR": 112355,
+      "WARNING": 23357,
+      "SEVERE": 19213,
+      "FAILURE": 1714
+    },
+    "error_like_lines": 988783,
+    "alert_lines": 348460,
+    "normal_lines": 4399493,
+    "alert_categories": {
+      "KERNDTLB": 152734,
+      "KERNSTOR": 63491,
+      "APPSEV": 49651,
+      "KERNMNTF": 31531,
+      "KERNTERM": 23338,
+      "KERNREC": 6145,
+      "APPREAD": 5983,
+      "KERNRTSP": 3983,
+      "APPRES": 2370,
+      "APPUNAV": 2048,
+      "APPTO": 1991,
+      "KERNMICRO": 1503,
+      "APPOUT": 816,
+      "KERNMNT": 720,
+      "APPBUSY": 512,
+      "KERNMC": 342,
+      "APPCHILD": 320,
+      "KERNSOCK": 209,
+      "KERNPOW": 192,
+      "LINKIAP": 166,
+      "APPALLOC": 144,
+      "KERNSERV": 94,
+      "MASABNORM": 37,
+      "LINKDISC": 24,
+      "KERNPAN": 18,
+      "KERNCON": 16,
+      "KERNNOETH": 14,
+      "LINKPAP": 14,
+      "MONPOW": 12,
+      "APPTORUS": 10,
+      "MASNORM": 10,
+      "KERNPROG": 5,
+      "KERNFLOAT": 3,
+      "KERNRTSA": 3,
+      "MMCS": 3,
+      "LINKBLL": 2,
+      "MONNULL": 2,
+      "KERNBIT": 1,
+      "KERNEXT": 1,
+      "KERNTLBE": 1,
+      "MONILL": 1
+    },
+    "fatal_lines": 855501,
+    "fatal_labelled_normal": 507103,
+    "error_like_labelled_normal": 640323,
+    "alert_lines_not_error_like": 0,
+    "top_error_nodes": {
+      "R30-M0-N9-C:J16-U01": 152229,
+      "NULL": 88802,
+      "UNKNOWN_LOCATION": 6367,
+      "R71-M0-N4-C:J14-U01": 1567,
+      "R12-M0-N0-C:J12-U01": 1385
+    },
+    "top_templates": {
+      "generating core.<NUM>": 1706751,
+      "iar <*> dear <*>": 442966,
+      "<NUM> double-hummer alignment exceptions": 295764,
+      "<NUM> floating point alignment exceptions": 267725,
+      "CE sym <NUM>, at <HEX>, mask <HEX>": 201206
+    },
+    "templates": 808,
+    "compression_lines_per_template": 5876.2,
+    "windows": 61829,
+    "empty_windows": 47335,
+    "train_windows": 37098,
+    "test_windows": 24731,
+    "charts": {
+      "volume_hourly": "outputs\\chart_volume_hourly.html",
+      "level_counts": "outputs\\chart_level_counts.html",
+      "top_templates": "outputs\\chart_top_templates.html",
+      "top_error_nodes": "outputs\\chart_top_error_nodes.html"
+    }
+  },
+  "verdicts": {
+    "CONFIRM": 788,
+    "WATCH": 1002,
+    "REJECT": 13
+  },
+  "top_anomalies": [
+    {
+      "window": "2005-09-20 12:05:00 to 2005-09-20 12:10:00",
+      "verdict": "CONFIRM",
+      "incident": "2005-09-20 12:05:00 to 2005-09-20 12:20:00 (3 windows)",
+      "observed": 42272,
+      "baseline": 0.0,
+      "z_score": 42272.0,
+      "iforest_score": 0.839,
+      "split": "train",
+      "checks": [
+        "a) PASS: both detectors flagged this window",
+        "b) FAIL: 1 consecutive flagged window(s) up to and including this one",
+        "c) PASS: error rate 100.0% vs 24h baseline 51.5% (rose)",
+        "d) PASS: 42272 error-like lines, 0 FATAL"
+      ],
+      "top_nodes": [
+        "NULL (42271)",
+        "UNKNOWN_LOCATION (1)"
+      ],
+      "evidence": [
+        "L-03431639  - 1127243377 2005.09.20 UNKNOWN_LOCATION 2005-09-20-12.09.37.436302 UNKNOWN_LOCATION NULL DISCOVERY SEVERE While initializing service card iDo with LP of FF:F2:9F:15:1F:49:00:0D:60:EA:E0:B6 caught java.io.IOException: Could not contact iDo with LP=FF:F2:9F:15:1F:49:00:0D:60:EA:E0:B6 and IP=/10.0.0.42 because java.lang.RuntimeException: Communication error: (DirectIDo for Uninitialized DirectIDo for FF:F2:9F:15:1F:49:00:0D:60:EA:E0:B6@/10.0.0.42:0 is in state = COMMUNICATION_ERROR, sequenceNumberIsOk = false, ExpectedSequenceNumber = 0, Reply Sequence Number = -1, timedOut = true, retries = 200, timeout = 1000, Expected Op Command = 5, Actual Op Reply = -1, Expected Sync Command = 10, Actual Sync Reply = -1)",
+        "L-03395426  - 1127243158 2005.09.20 NULL 2005-09-20-12.05.58.880002 NULL RAS MMCS ERROR idoproxydb hit ASSERT condition: ASSERT expression=0 Source file=idotransportmgr.cpp Source line=1043 Function=int IdoTransportMgr::SendPacket(IdoUdpMgr*, BglCtlPavTrace*)",
+        "L-03412620  - 1127243221 2005.09.20 NULL 2005-09-20-12.07.01.639627 NULL RAS MMCS ERROR Ido packet timeout"
+      ]
+    },
+    {
+      "window": "2005-06-14 10:45:00 to 2005-06-14 10:50:00",
+      "verdict": "CONFIRM",
+      "incident": "2005-06-14 10:15:00 to 2005-06-14 11:35:00 (16 windows)",
+      "observed": 17770,
+      "baseline": 0.0,
+      "z_score": 17770.0,
+      "iforest_score": 0.848,
+      "split": "train",
+      "checks": [
+        "a) PASS: both detectors flagged this window",
+        "b) PASS: 7 consecutive flagged window(s) up to and including this one",
+        "c) FAIL: error rate 100.0% vs 24h baseline 93.8% (volume, not rate)",
+        "d) PASS: 17770 error-like lines, 17770 FATAL"
+      ],
+      "top_nodes": [
+        "R26-M0-N1-C:J02-U01 (5)",
+        "R26-M0-N1-C:J02-U11 (5)",
+        "R26-M0-N1-C:J03-U01 (5)"
+      ],
+      "evidence": [
+        "L-00627121  - 1118771100 2005.06.14 R27-M0-N0-C:J13-U01 2005-06-14-10.45.00.008819 R27-M0-N0-C:J13-U01 RAS KERNEL FATAL machine check enable..............0",
+        "L-00627122  - 1118771100 2005.06.14 R21-M0-N7-C:J03-U01 2005-06-14-10.45.00.014327 R21-M0-N7-C:J03-U01 RAS KERNEL FATAL auxiliary processor.........................0",
+        "L-00627695  - 1118771110 2005.06.14 R26-M0-NB-C:J09-U11 2005-06-14-10.45.10.515832 R26-M0-NB-C:J09-U11 RAS KERNEL FATAL floating pt ex mode 0 enable......0"
+      ]
+    },
+    {
+      "window": "2005-06-14 09:50:00 to 2005-06-14 09:55:00",
+      "verdict": "CONFIRM",
+      "incident": "2005-06-14 09:30:00 to 2005-06-14 10:05:00 (7 windows)",
+      "observed": 17193,
+      "baseline": 0.0,
+      "z_score": 17193.0,
+      "iforest_score": 0.837,
+      "split": "train",
+      "checks": [
+        "a) PASS: both detectors flagged this window",
+        "b) PASS: 5 consecutive flagged window(s) up to and including this one",
+        "c) FAIL: error rate 100.0% vs 24h baseline 86.1% (volume, not rate)",
+        "d) PASS: 17193 error-like lines, 17193 FATAL"
+      ],
+      "top_nodes": [
+        "R20-M0-N0-C:J02-U01 (2)",
+        "R20-M0-N0-C:J02-U11 (2)",
+        "R20-M0-N0-C:J03-U01 (2)"
+      ],
+      "evidence": [
+        "L-00489589  KERNSTOR 1118767800 2005.06.14 R12-M0-NF-C:J04-U11 2005-06-14-09.50.00.015300 R12-M0-NF-C:J04-U11 RAS KERNEL FATAL data storage interrupt",
+        "L-00499667  - 1118767996 2005.06.14 R25-M0-N3-C:J09-U11 2005-06-14-09.53.16.412228 R25-M0-N3-C:J09-U11 RAS KERNEL FATAL instruction address: 0x00004ed8",
+        "L-00489590  KERNSTOR 1118767800 2005.06.14 R12-M0-NF-C:J02-U01 2005-06-14-09.50.00.042056 R12-M0-NF-C:J02-U01 RAS KERNEL FATAL data storage interrupt"
+      ]
+    },
+    {
+      "window": "2005-08-03 16:10:00 to 2005-08-03 16:15:00",
+      "verdict": "CONFIRM",
+      "incident": "2005-08-03 16:05:00 to 2005-08-03 16:20:00 (3 windows)",
+      "observed": 14912,
+      "baseline": 0.0,
+      "z_score": 14912.0,
+      "iforest_score": 0.838,
+      "split": "train",
+      "checks": [
+        "a) PASS: both detectors flagged this window",
+        "b) PASS: 2 consecutive flagged window(s) up to and including this one",
+        "c) PASS: error rate 100.0% vs 24h baseline 44.5% (rose)",
+        "d) PASS: 14912 error-like lines, 0 FATAL"
+      ],
+      "top_nodes": [
+        "NULL (14906)",
+        "UNKNOWN_LOCATION (6)"
+      ],
+      "evidence": [
+        "L-02945425  - 1123110782 2005.08.03 UNKNOWN_LOCATION 2005-08-03-16.13.02.816854 UNKNOWN_LOCATION NULL DISCOVERY SEVERE While initializing service card iDo with LP of FF:F2:9F:15:1F:4A:00:0D:60:EA:E0:B5 caught java.io.IOException: Could not contact iDo with LP=FF:F2:9F:15:1F:4A:00:0D:60:EA:E0:B5 and IP=/10.0.0.13 because java.lang.RuntimeException: Communication error: (DirectIDo for Uninitialized DirectIDo for FF:F2:9F:15:1F:4A:00:0D:60:EA:E0:B5@/10.0.0.13:0 is in state = COMMUNICATION_ERROR, sequenceNumberIsOk = false, ExpectedSequenceNumber = 0, Reply Sequence Number = -1, timedOut = true, retries = 200, timeout = 1000, Expected Op Command = 5, Actual Op Reply = -1, Expected Sync Command = 10, Actual Sync Reply = -1)",
+        "L-02936311  - 1123110600 2005.08.03 NULL 2005-08-03-16.10.00.014841 NULL RAS MMCS ERROR idoproxydb hit ASSERT condition: ASSERT expression=0 Source file=idotransportmgr.cpp Source line=1043 Function=int IdoTransportMgr::SendPacket(IdoUdpMgr*, BglCtlPavTrace*)",
+        "L-02936334  - 1123110600 2005.08.03 NULL 2005-08-03-16.10.00.354411 NULL RAS MMCS ERROR Ido packet timeout"
+      ]
+    },
+    {
+      "window": "2005-06-13 17:45:00 to 2005-06-13 17:50:00",
+      "verdict": "CONFIRM",
+      "incident": "2005-06-13 17:35:00 to 2005-06-13 17:55:00 (4 windows)",
+      "observed": 9650,
+      "baseline": 0.0,
+      "z_score": 9650.0,
+      "iforest_score": 0.822,
+      "split": "train",
+      "checks": [
+        "a) PASS: both detectors flagged this window",
+        "b) PASS: 3 consecutive flagged window(s) up to and including this one",
+        "c) FAIL: error rate 100.0% vs 24h baseline 74.0% (volume, not rate)",
+        "d) PASS: 9650 error-like lines, 9650 FATAL"
+      ],
+      "top_nodes": [
+        "R00-M0-N1-C:J02-U01 (1)",
+        "R00-M0-N1-C:J02-U11 (1)",
+        "R00-M0-N1-C:J03-U01 (1)"
+      ],
+      "evidence": [
+        "L-00399354  - 1118709900 2005.06.13 R10-M0-N5-C:J05-U11 2005-06-13-17.45.00.033721 R10-M0-N5-C:J05-U11 RAS KERNEL FATAL instruction address: 0x00004ed8",
+        "L-00399355  - 1118709900 2005.06.13 R10-M0-N5-C:J03-U11 2005-06-13-17.45.00.060678 R10-M0-N5-C:J03-U11 RAS KERNEL FATAL instruction address: 0x00004ed8",
+        "L-00399356  - 1118709900 2005.06.13 R10-M0-N5-C:J07-U11 2005-06-13-17.45.00.087972 R10-M0-N5-C:J07-U11 RAS KERNEL FATAL instruction address: 0x00004ed8"
+      ]
+    }
+  ],
+  "top_signals": [
+    {
+      "ranking": "by_ratio",
+      "template": "ciod: Unexpected eof at line <NUM> of node map file <*>",
+      "ratio": 62.2,
+      "pre_count": 256,
+      "other_count": 32,
+      "episodes_with_signal": 1,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-00870703"
+      ]
+    },
+    {
+      "ranking": "by_ratio",
+      "template": "ciod: Error loading <*> invalid or missing program image, <*> <*> <*>",
+      "ratio": 34.1,
+      "pre_count": 17008,
+      "other_count": 3992,
+      "episodes_with_signal": 2,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-02072364",
+        "L-03017573"
+      ]
+    },
+    {
+      "ranking": "by_ratio",
+      "template": "LinkCard is not fully functional",
+      "ratio": 10.0,
+      "pre_count": 131,
+      "other_count": 104,
+      "episodes_with_signal": 3,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-01290224",
+        "L-02978867"
+      ]
+    },
+    {
+      "ranking": "by_ratio",
+      "template": "While initializing <*> card iDo machine with LP of <*> caught java.io.IOException: Could not contact iDo with <*> and IP=/<IP> because java.lang.RuntimeException: Communication error: (DirectIDo for Uninitialized DirectIDo for <*> is in state = COMMUNICATION_ERROR, sequenceNumberIsOk = false, ExpectedSequenceNumber = <NUM>, Reply Sequence Number = <NUM>, timedOut = true, retries = <NUM>, timeout = <NUM>, Expected Op Command = <NUM>, Actual Op Reply = <NUM>, Expected Sync Command = <NUM>, Actual Sync Reply = <NUM>)",
+      "ratio": 8.9,
+      "pre_count": 272,
+      "other_count": 245,
+      "episodes_with_signal": 2,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-02912861",
+        "L-03466017"
+      ]
+    },
+    {
+      "ranking": "by_ratio",
+      "template": "LinkCard power module U58 is not accessible",
+      "ratio": 8.7,
+      "pre_count": 156,
+      "other_count": 142,
+      "episodes_with_signal": 3,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-01290217",
+        "L-02978862"
+      ]
+    },
+    {
+      "ranking": "by_ratio",
+      "template": "rts tree/torus link training failed: wanted: <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> C <*> <*> <*> Z+ Z-",
+      "ratio": 7.9,
+      "pre_count": 74,
+      "other_count": 74,
+      "episodes_with_signal": 2,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-03048348",
+        "L-03377483"
+      ]
+    },
+    {
+      "ranking": "by_ratio",
+      "template": "rts tree/torus link training failed: wanted: <*> C X+ X- Y+ Y- Z+ Z- got: <*> C <*> <*> <*> <*>",
+      "ratio": 7.8,
+      "pre_count": 41,
+      "other_count": 41,
+      "episodes_with_signal": 1,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-03048352"
+      ]
+    },
+    {
+      "ranking": "by_ratio",
+      "template": "rts tree/torus link training failed: wanted: C X+ X- Y+ Y- Z+ Z- got: C <*> <*> <*> <*> <*>",
+      "ratio": 7.7,
+      "pre_count": 27,
+      "other_count": 27,
+      "episodes_with_signal": 1,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-03048358"
+      ]
+    },
+    {
+      "ranking": "by_ratio",
+      "template": "rts tree/torus link training failed: wanted: <*> C X+ X- Y+ Y- Z+ Z- got: <*> C X+ X- Y+ Y- <*>",
+      "ratio": 7.7,
+      "pre_count": 23,
+      "other_count": 23,
+      "episodes_with_signal": 1,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-03048467"
+      ]
+    },
+    {
+      "ranking": "by_ratio",
+      "template": "rts tree/torus link training failed: wanted: A B C X+ X- Y+ Y- Z+ Z- got: <*> <*> <*> <*> <*> <*> <*>",
+      "ratio": 7.7,
+      "pre_count": 23,
+      "other_count": 23,
+      "episodes_with_signal": 1,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-03048383"
+      ]
+    },
+    {
+      "ranking": "by_episode_coverage",
+      "template": "suppressing further interrupts of same type",
+      "ratio": 2.5,
+      "pre_count": 684,
+      "other_count": 2215,
+      "episodes_with_signal": 36,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-01108595",
+        "L-01292294"
+      ]
+    },
+    {
+      "ranking": "by_episode_coverage",
+      "template": "critical input interrupt (unit=<HEX> bit=<HEX>): warning for <*> <*> wire",
+      "ratio": 2.6,
+      "pre_count": 706,
+      "other_count": 2194,
+      "episodes_with_signal": 34,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-01108594",
+        "L-01292293"
+      ]
+    },
+    {
+      "ranking": "by_episode_coverage",
+      "template": "Node card VPD check: <*> node in processor card slot <*> do not match. VPD ecid <SEQ>, found <SEQ>",
+      "ratio": 2.4,
+      "pre_count": 4634,
+      "other_count": 15300,
+      "episodes_with_signal": 27,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-01098593",
+        "L-01104580"
+      ]
+    },
+    {
+      "ranking": "by_episode_coverage",
+      "template": "EndServiceAction <NUM> performed upon <*> by <*>",
+      "ratio": 4.9,
+      "pre_count": 65,
+      "other_count": 105,
+      "episodes_with_signal": 20,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-01098512",
+        "L-01288675"
+      ]
+    },
+    {
+      "ranking": "by_episode_coverage",
+      "template": "EndServiceAction is restarting the <*> in midplane <*> as part of Service Action <NUM>",
+      "ratio": 3.4,
+      "pre_count": 135,
+      "other_count": 321,
+      "episodes_with_signal": 20,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-01098511",
+        "L-01288671"
+      ]
+    },
+    {
+      "ranking": "by_episode_coverage",
+      "template": "ciod: Error loading <*> invalid or missing program image, No such file or directory",
+      "ratio": 3.7,
+      "pre_count": 9040,
+      "other_count": 19680,
+      "episodes_with_signal": 13,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-00017314",
+        "L-00379037"
+      ]
+    },
+    {
+      "ranking": "by_episode_coverage",
+      "template": "NodeCard power module <*> is not accessible",
+      "ratio": 2.1,
+      "pre_count": 48,
+      "other_count": 182,
+      "episodes_with_signal": 11,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-01098622",
+        "L-01289255"
+      ]
+    },
+    {
+      "ranking": "by_episode_coverage",
+      "template": "Ido packet timeout",
+      "ratio": 2.4,
+      "pre_count": 975,
+      "other_count": 3207,
+      "episodes_with_signal": 10,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-02418345",
+        "L-02935943"
+      ]
+    },
+    {
+      "ranking": "by_episode_coverage",
+      "template": "ciod: pollControlDescriptors: Detected the debugger died.",
+      "ratio": 5.0,
+      "pre_count": 208,
+      "other_count": 334,
+      "episodes_with_signal": 7,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-00123238",
+        "L-00191721"
+      ]
+    },
+    {
+      "ranking": "by_episode_coverage",
+      "template": "Node card VPD check: missing <*> node, VPD ecid <SEQ> in processor card slot <*>",
+      "ratio": 2.4,
+      "pre_count": 206,
+      "other_count": 679,
+      "episodes_with_signal": 4,
+      "episodes_total": 343,
+      "example_ids": [
+        "L-02913415",
+        "L-02997783"
+      ]
+    }
+  ],
+  "evaluation": {
+    "test_days": 85.87,
+    "test_windows": 24731,
+    "abnormal_test_windows": 317,
+    "abnormal_share": 0.013,
+    "window_level": {
+      "z-score alone": {
+        "alarms": 500,
+        "true_positives": 263,
+        "false_positives": 237,
+        "false_negatives": 54,
+        "precision": 0.526,
+        "recall": 0.83,
+        "f1": 0.644,
+        "false_alarms_per_day": 2.76
+      },
+      "Isolation Forest alone": {
+        "alarms": 188,
+        "true_positives": 138,
+        "false_positives": 50,
+        "false_negatives": 179,
+        "precision": 0.734,
+        "recall": 0.435,
+        "f1": 0.547,
+        "false_alarms_per_day": 0.58
+      },
+      "either detector (before Skeptic)": {
+        "alarms": 516,
+        "true_positives": 263,
+        "false_positives": 253,
+        "false_negatives": 54,
+        "precision": 0.51,
+        "recall": 0.83,
+        "f1": 0.631,
+        "false_alarms_per_day": 2.95
+      },
+      "Skeptic CONFIRM": {
+        "alarms": 250,
+        "true_positives": 166,
+        "false_positives": 84,
+        "false_negatives": 151,
+        "precision": 0.664,
+        "recall": 0.524,
+        "f1": 0.586,
+        "false_alarms_per_day": 0.98
+      },
+      "Skeptic CONFIRM or WATCH": {
+        "alarms": 509,
+        "true_positives": 263,
+        "false_positives": 246,
+        "false_negatives": 54,
+        "precision": 0.517,
+        "recall": 0.83,
+        "f1": 0.637,
+        "false_alarms_per_day": 2.86
+      }
+    },
+    "episode_level": {
+      "test_episodes": 189,
+      "CONFIRM or WATCH": {
+        "episodes_with_alarm_in_60min_before": 17,
+        "share": 0.09,
+        "median_lead_minutes": 35.3,
+        "episodes_with_alarm_during_episode": 165,
+        "chance_share_random_time": 0.147
+      },
+      "CONFIRM": {
+        "episodes_with_alarm_in_60min_before": 3,
+        "share": 0.016,
+        "median_lead_minutes": 41.2,
+        "episodes_with_alarm_during_episode": 116,
+        "chance_share_random_time": 0.087
+      }
+    },
+    "run": "full file, 4,747,963 lines",
+    "lines_read": 4747963,
+    "z_threshold": 3.5,
+    "iforest_threshold_p99_train": 0.745,
+    "iforest_features": [
+      "total",
+      "errors",
+      "error_rate",
+      "unique_templates",
+      "new_templates"
+    ],
+    "candidates": 1803,
+    "verdicts_all": {
+      "CONFIRM": 788,
+      "WATCH": 1002,
+      "REJECT": 13
+    },
+    "verdicts_test": {
+      "CONFIRM": 250,
+      "WATCH": 259,
+      "REJECT": 7
+    },
+    "early_signals": {
+      "train_episodes": 343,
+      "pre_window_hours": 343.0,
+      "other_train_hours": 2748.4,
+      "min_count": 20,
+      "coverage_min_ratio": 2.0
+    }
+  },
+  "confirm_nodes": {
+    "distinct": 684,
+    "most_common": [
+      [
+        "R00-M0-N0-I:J18-U01",
+        128
+      ],
+      [
+        "R00-M0-N0-I:J18-U11",
+        126
+      ],
+      [
+        "R00-M0-N4-I:J18-U01",
+        112
+      ],
+      [
+        "R30-M0-N9-C:J16-U01",
+        78
+      ],
+      [
+        "R02-M1-N1",
+        34
+      ]
+    ]
+  },
+  "files": {
+    "structured_logs": "outputs\\structured_logs.parquet",
+    "quarantine": "outputs\\quarantine.parquet",
+    "template_catalog": "outputs\\template_catalog.parquet",
+    "windows": "outputs\\windows.parquet",
+    "eda": "outputs\\eda.json",
+    "anomalies": "outputs\\anomalies.parquet",
+    "early_signals": "outputs\\early_signals.parquet",
+    "windows_scored": "outputs\\windows_scored.parquet",
+    "evaluation": "outputs\\evaluation.json"
+  }
+}
