@@ -10,6 +10,9 @@
 import pandas as pd
 import pytest
 
+from pathlib import Path
+
+from src.adapters import hdfs_adapter
 from src.adapters.bgl_adapter import parse_lines
 from src.common import schemas as S
 from src.day1.reader_agent import read_chunks
@@ -166,3 +169,68 @@ def test_chunks_respect_size_and_max_lines(tmp_path):
     path.write_text(make_line() * 10, encoding="utf-8")
     sizes = [len(c) for c in read_chunks(path, chunk_size=4, max_lines=9)]
     assert sizes == [4, 4, 1]
+
+
+# ---- the HDFS adapter must give the same shape as the BGL adapter ----
+# If it does, nothing after the Reader has to change for a new dataset.
+
+HDFS_LINES = [
+    "081109 204005 35 INFO dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: blockMap updated: "
+    "10.251.73.220:50010 is added to blk_7128370237687728475 size 67108864\n",
+    "081109 203615 148 INFO dfs.DataNode$PacketResponder: PacketResponder 1 for block "
+    "blk_38865049064139660 terminating\n",
+    "081109 214043 2561 WARN dfs.DataNode$DataXceiver: 10.251.30.85:50010:Got exception while serving "
+    "blk_-2918118818249673980 to /10.251.90.64:\n",
+]
+HDFS_SAMPLE_FILE = Path(__file__).parents[1] / "data/raw/hdfs/HDFS_2k.log"   # downloaded from loghub, never committed
+
+
+def test_hdfs_same_columns_and_types_as_bgl(bgl_tiny_lines):
+    bgl, _ = parse_lines(bgl_tiny_lines)
+    hdfs, bad = hdfs_adapter.parse_lines(HDFS_LINES)
+    assert bad == 0
+    assert list(hdfs.columns) == list(bgl.columns)
+    assert hdfs[S.COL_TIMESTAMP].dtype == bgl[S.COL_TIMESTAMP].dtype
+    assert hdfs[S.COL_IS_ALERT].dtype == bool
+
+
+def test_hdfs_fields():
+    df, _ = hdfs_adapter.parse_lines(HDFS_LINES)
+    first = df.iloc[0]
+    assert first[S.COL_TIMESTAMP] == pd.Timestamp("2008-11-09 20:40:05")
+    assert first[S.COL_NODE] == "10.251.73.220"       # first ip in the message, port removed
+    assert first[S.COL_RACK] == "10.251"
+    assert first[S.COL_MIDPLANE] == "10.251.73"
+    assert first[S.COL_COMPONENT] == "dfs.FSNamesystem"
+    assert first[S.COL_CONTENT].startswith("BLOCK* NameSystem.addStoredBlock")
+    assert df.iloc[1][S.COL_NODE] == "unknown"          # this line has no ip
+    assert df.iloc[2][S.COL_LEVEL] == "WARNING"         # HDFS WARN renamed to the BGL word
+
+
+def test_hdfs_no_line_labels_by_default():
+    df, _ = hdfs_adapter.parse_lines(HDFS_LINES)
+    assert (df[S.COL_LABEL] == "-").all()
+    assert not df[S.COL_IS_ALERT].any()
+
+
+def test_hdfs_block_labels_mark_alerts():
+    labels = {"blk_-2918118818249673980": "Anomaly", "blk_7128370237687728475": "Normal"}
+    df, _ = hdfs_adapter.parse_lines(HDFS_LINES, block_labels=labels)
+    assert list(df[S.COL_IS_ALERT]) == [False, False, True]
+
+
+def test_hdfs_bad_lines_and_no_ips():
+    """Broken lines and impossible times are counted as bad. A batch with no ip at all
+    still works (the BGL adapter has a known bug with this, see the xfail test above)."""
+    df, bad = hdfs_adapter.parse_lines(["garbage\n", "081109 999999 1 INFO a.B: x\n", HDFS_LINES[1]])
+    assert bad == 2
+    assert list(df[S.COL_RACK]) == ["unknown"]
+
+
+@pytest.mark.skipif(not HDFS_SAMPLE_FILE.exists(), reason="HDFS_2k.log not downloaded (see docs/new_dataset_guide.md)")
+def test_hdfs_2k_sample_file():
+    """The real Loghub sample: 2,000 lines, all readable, 80 of them WARNING."""
+    lines = next(read_chunks(HDFS_SAMPLE_FILE, chunk_size=10_000, max_lines=None))
+    df, bad = hdfs_adapter.parse_lines(lines)
+    assert (len(df), bad) == (2000, 0)
+    assert (df[S.COL_LEVEL] == "WARNING").sum() == 80
