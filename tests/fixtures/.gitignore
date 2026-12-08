@@ -1,0 +1,3 @@
+# The project .gitignore skips every *.log file (so the 700 MB BGL.log is never committed).
+# The tiny hand written test log must be committed, or the tests fail on a fresh clone.
+!*.log
