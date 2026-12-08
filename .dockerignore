@@ -1,0 +1,33 @@
+# .dockerignore
+# Files Docker never sends into the build. The image holds code only, never data or secrets.
+
+# data: the raw log, test runs and pipeline outputs (data/processed comes in as a read only volume)
+data/
+data/raw
+data/processed_test
+
+# secrets: API keys must never end up inside an image
+.env
+.env.*
+!.env.example
+
+# version control and Python clutter
+.git
+.gitignore
+.gitattributes
+__pycache__
+**/__pycache__
+*.pyc
+**/*.pyc
+.venv
+venv
+.pytest_cache
+.ipynb_checkpoints
+
+# not needed by the dashboard
+notebooks
+outputs
+tests
+*.zip
+*.log
+**/*.log
