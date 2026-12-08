@@ -1,0 +1,161 @@
+# config/config.yaml
+# All settings for Day 1 live here. Change values here, not in the code.
+
+paths:
+  raw_log: data/raw/BGL.log                  # the original BGL file you downloaded
+  processed_dir: data/processed              # every generated file goes in this folder
+  parsed: data/processed/parsed.parquet      # cleaned and structured log rows (Reader output)
+  templates: data/processed/templates.json   # template catalog (Drain3 + merge output)
+  features: data/processed/features.parquet  # 5 minute window features
+  findings: data/processed/findings.json     # final Day 1 findings, read by Day 2
+  run_summary: data/processed/run_summary.json  # agent activity, shown on the Home page
+  candidates: data/processed/candidates.json     # Doctor output, before the Skeptic checks
+  eda_summary: data/processed/eda_summary.json   # numbers for the Home and Explore pages
+  daily_metrics: data/processed/daily_metrics.parquet  # per day volume and error counts
+  verified: data/processed/verified.json         # Skeptic output, every candidate with a verdict
+  validation: data/processed/validation.json     # scores against the BGL labels
+  # ---- Day 2 outputs ----
+  incidents: data/processed/incidents.parquet    # one row per real incident (built from the labels)
+  correlations: data/processed/correlations.json # Detective: timeline, spread, blast radius, root cause candidate
+  precursors: data/processed/precursors.json     # Detective: events that show up before incidents (TRAIN range only)
+  evidence_graphs: data/processed/evidence_graphs.json  # Detective: one small graph per incident / anomaly
+  forecast_features: data/processed/forecast_features.parquet  # Forecaster: past only features per window (cache)
+  predictions: data/processed/predictions.parquet  # Forecaster: risk per window (validation + test ranges)
+  model_dir: data/processed/models                 # Forecaster: saved models (joblib), one per horizon
+  forecast_eval: data/processed/forecast_eval.json # Forecaster: TEST range scores, budgets, both baselines
+  recovery_stats: data/processed/recovery_stats.json   # Recommender: what we learned from TRAIN incidents
+  recommendations: data/processed/recommendations.json # Recommender: ranked actions with confidence
+  playbook: config/playbook.yaml                   # Recommender: hand written operator actions (our domain knowledge)
+  advisor_prompt: src/day2/prompts/advisor.md      # Advisor: system prompt
+  replay_index: data/processed/replay_index.json   # Orchestrator: precomputed slices for replay mode
+  reports_dir: docs                                # Stage H: PDFs are written here
+
+reader:
+  chunk_size: 200000     # lines read per chunk, keeps memory low
+  max_lines: null        # null = read everything. Put 100000 for a quick test run
+
+template_mining:         # Drain3 settings
+  depth: 4               # how deep the Drain parse tree goes
+  sim_th: 0.4            # how similar two lines must be to share a template (0 to 1)
+  max_children: 100      # max branches per tree node
+
+semantic_merge:          # MiniLM + DBSCAN settings
+  model_name: all-MiniLM-L6-v2   # small and fast sentence embedding model
+  eps: 0.15              # max cosine distance for two templates to merge
+  min_samples: 1         # 1 means a lone template still forms its own cluster
+
+features:
+  window_minutes: 5      # size of each time slice
+
+doctor:                  # anomaly detection settings
+  warmup_hours: 24       # the first 24 hours are never flagged or scored (no history yet)
+  # BGL is silent most of the time (77% of 5 minute windows have no logs at all).
+  # So "normal" is measured on ACTIVE windows only: the last N windows that had logs.
+  # Before this, a 24 hour baseline full of empty windows was 0, and any small burst looked huge.
+  baseline_active_windows: 288   # compare with the previous 288 windows that had logs
+  min_baseline_windows: 72       # need at least this many of them before a z score is trusted
+  z_threshold: 3.0       # a window this many robust standard deviations above normal is flagged
+  # Features the z score watches, each with a floor (the smallest scale allowed).
+  # With z_threshold 3 and floor 5, a window needs at least 15 more severe lines than normal.
+  # Volume (n_lines) and event mix (event_entropy) were removed from the z score:
+  # in this bursty log only 18% and 12% of the windows they flagged had a real alert.
+  # The Isolation Forest still sees all ten features.
+  zscore_floors:
+    n_severe: 5.0        # count of ERROR/FATAL/SEVERE/FAILURE lines
+    severe_rate: 0.10    # share of severe lines in the window
+    n_new_events: 1.0    # event types never seen before
+  contamination: 0.10    # share of ACTIVE windows the Isolation Forest flags (about 1,450)
+  n_estimators: 200      # number of trees in Isolation Forest
+  random_seed: 42        # makes results repeatable
+
+skeptic:                 # verification settings
+  persistence_windows: 2        # anomaly must last at least this many windows to be trusted
+  # 63% of real incidents last one 5 minute window. A single window still counts as
+  # persistent when it holds at least this many severe lines (a real burst, not a blip).
+  single_window_min_severe: 10
+  daily_rhythm_percentile: 0.95 # must beat 95% of windows at the same hour of day
+  noisy_template_share: 0.5     # if one common event makes up this share of the window...
+  routine_event_severe_share: 0.10  # ...and under 10% of that event's lines are severe...
+  routine_window_severe_rate: 0.05  # ...and under 5% of the window's lines are severe, it is noise
+  # Never call a window noise if it holds at least this many severe lines.
+  # Every BGL alert line is FATAL or FAILURE, and floods of routine lines were hiding them.
+  noise_min_severe_to_keep: 1
+
+incidents:
+  gap_minutes: 60        # alert windows less than 60 minutes apart belong to the same incident
+
+# ================= Day 2 =================
+
+# Strict time split, never random. Earlier data trains, later data tests.
+split:
+  train_fraction: 0.6    # first 60% of the time range: training (and precursor mining)
+  validation_fraction: 0.2  # next 20%: choose thresholds and calibrate only
+                            # the last 20% is the TEST range, used once for the final numbers
+
+# BGL alert label prefix -> plain category name (our reading of the BGL label names).
+alert_categories:
+  KERN: kernel / compute node
+  APP: application / job
+  LINK: torus link card
+  MAS: machine service (bglmaster)
+  MON: environment monitor
+  MMCS: control system (MMCS)
+
+detective:
+  lookback_minutes: 120     # timelines start 2 hours before the incident or anomaly
+  precursor_minutes: 60     # "before an incident" means the 60 minutes before onset
+  precursor_min_support: 5  # an event must appear before at least 5 TRAIN incidents to count
+  precursor_top_k: 20       # keep the 20 events with the highest lift
+  anomalous_lift: 2.0       # an event with lift >= 2 counts as unusual in a timeline
+  timeline_max_events: 15   # events listed per timeline (earliest first)
+  graph_max_events: 10      # events drawn per evidence graph
+
+forecaster:
+  horizons_minutes: [30, 60]   # predict "a NEW incident starts within the next H minutes"
+  main_horizon: 60             # the horizon shown first in the dashboard and reports
+  rolling_minutes: [30, 60, 180, 360]  # past windows for rolling sums and maxes (30 min to 6 h)
+  slope_minutes: 60            # slope of severe count over the last hour
+  top_precursors: 10           # how many precursor events become their own count features
+  # Alert budget: how many warnings per day an on call engineer accepts.
+  budgets_per_day: [1, 3, 5]
+  default_budget: 3
+  medium_budget_multiplier: 3  # Medium = the next 3x budget below High (High + Medium = 3 x budget)
+  # Model: gradient boosted trees (sklearn HistGradientBoostingClassifier)
+  max_iter: 300
+  learning_rate: 0.05
+  max_leaf_nodes: 31
+  l2_regularization: 1.0
+  random_seed: 42
+  calibration: sigmoid         # Platt curve fitted on the VALIDATION range only (keeps score order)
+  # A warning counts as a hit if a new incident starts within the horizon after it.
+  # Several warnings for the same incident count once (lead time = from the FIRST one).
+  # Baselines (both compared on the same TEST range and the same budget):
+  baseline_recent_incident_hours: 6   # "an incident happened in the last 6 hours"
+  tte_quantiles: [0.25, 0.5, 0.75]    # time to failure estimate from validation lead times
+  reasons_per_prediction: 3
+
+recommender:
+  recurrence_hours: 24         # "will it come back on the same midplane within 24 hours?"
+  forecast_weight: 0.6         # confidence = 0.6 x forecast probability + 0.4 x playbook match
+  playbook_weight: 0.4
+  max_per_target: 3            # at most 3 actions per prediction / anomaly / incident
+  urgency_minutes:             # minutes to expected onset -> urgency word
+    now: 30
+    soon: 120
+
+llm:
+  # Which brain answers the Advisor's questions: ollama | anthropic | openai | rules | auto
+  # auto = try ollama, then anthropic, then openai (if a key is set in .env), then rules.
+  # rules = the template answers, no LLM, always works (the demo never dies).
+  provider: auto
+  ollama_url: http://localhost:11434
+  ollama_model: llama3.2:3b    # small local model, data never leaves the machine
+  anthropic_model: claude-opus-5-5
+  openai_model: gpt-4o-mini
+  timeout_seconds: 30
+  max_evidence_items: 8        # evidence records passed to the LLM per question
+  temperature: 0.1
+
+orchestrator:
+  replay_step_minutes: 5       # Time Machine moves in 5 minute steps
+  replay_rewind_hours: 6       # Time Machine can rewind up to 6 hours before an incident

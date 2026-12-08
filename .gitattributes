@@ -1,0 +1,6 @@
+# Files git must never change line endings in. A PDF stores byte offsets,
+# so turning LF into CRLF would corrupt it.
+*.pdf binary
+*.png binary
+*.parquet binary
+*.joblib binary

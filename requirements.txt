@@ -1,0 +1,36 @@
+# requirements.txt
+# Install everything with:  pip install -r requirements.txt
+# Python 3.10 or newer is recommended.
+
+# data handling
+pandas>=2.0          # tables for logs and features
+numpy>=1.24          # fast maths for statistics
+pyarrow>=14.0        # lets pandas read and write parquet files
+pyyaml>=6.0          # reads config/config.yaml
+
+# log understanding
+drain3>=0.9.11       # groups similar log lines into templates
+sentence-transformers>=2.7   # MiniLM model, turns text into meaning vectors
+
+# anomaly detection and clustering
+scikit-learn>=1.3    # DBSCAN (merge templates) and Isolation Forest (Doctor)
+
+# plots and UI
+matplotlib>=3.7      # static EDA plots
+plotly>=5.18         # interactive charts in the dashboard
+streamlit>=1.30      # the web UI
+
+# quality of life
+tqdm>=4.66           # progress bars for long steps
+
+# ---- Day 2 ----
+networkx>=3.0        # evidence graphs (events and locations as nodes)
+joblib>=1.3          # saves the trained Forecaster model
+langgraph>=0.2       # multi agent workflow (Reader -> Doctor -> ... -> Advisor)
+python-dotenv>=1.0   # reads optional API keys from .env
+requests>=2.31       # talks to a local Ollama LLM over http
+reportlab>=4.0       # builds the PDF reports from saved JSON
+pytest>=8.0          # tests
+
+# Optional LLM providers for the Advisor (only needed if you put a key in .env):
+#   pip install anthropic   or   pip install openai

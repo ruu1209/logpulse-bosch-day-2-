@@ -1,0 +1,28 @@
+# big raw dataset, never commit
+data/raw/*
+!data/raw/.gitkeep
+*.zip
+*.log
+
+# generated artifacts, rebuilt by the pipeline, never commit
+data/processed/*
+!data/processed/.gitkeep
+outputs/structured_logs.parquet
+outputs/windows_scored.parquet
+
+# python and editor clutter
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# secrets, never commit
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# test mode output (LOGPULSE_TEST_LINES), never commit
+data/processed_test/

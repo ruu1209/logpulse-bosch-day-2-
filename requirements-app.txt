@@ -1,0 +1,31 @@
+# requirements-app.txt
+# Slim dependencies for the dashboard container only (see Dockerfile).
+# The container reads the files the pipeline already saved in data/processed.
+# It never reruns Day 1, so there is no torch, sentence-transformers or drain3 here.
+# For the full pipeline on your own machine use requirements.txt instead.
+
+# data handling
+pandas>=2.0          # tables
+pyarrow>=14.0        # reads the parquet files
+pyyaml>=6.0          # reads config/config.yaml and config/playbook.yaml
+
+# Pinned to the versions that trained and saved the Forecaster model on our laptop.
+# A joblib model loaded with a different scikit-learn or numpy version can fail or behave
+# differently. If you retrain with other versions, change these three lines to match.
+numpy==2.5.0
+scikit-learn==1.9.1
+joblib==1.6.0
+
+# dashboard
+plotly>=5.18         # interactive charts
+streamlit>=1.30      # the web UI
+networkx>=3.0        # draws the Detective's evidence graphs
+
+# Advisor
+requests>=2.31       # talks to the Ollama LLM over http
+python-dotenv>=1.0   # reads optional settings from .env
+
+# Optional cloud LLM providers for the Advisor. Off by default so the image stays small
+# and nothing leaves the machine. Uncomment one and rebuild if you want it:
+# anthropic
+# openai
