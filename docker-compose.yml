@@ -1,0 +1,45 @@
+# docker-compose.yml
+# Runs the LogPulse dashboard, and optionally a local Ollama LLM for the Advisor.
+#
+#   docker compose up --build                        # dashboard only, at http://localhost:8501
+#   docker compose --profile llm up --build          # dashboard + local Ollama LLM
+#   docker compose exec ollama ollama pull llama3.2:3b   # once, downloads the model into the volume
+#
+# Run the pipeline on your machine first: the container only reads data/processed.
+# Needs Docker Compose 2.24 or newer (for "required: false" on env_file).
+
+name: logpulse                                   # project name, prefixes container and volume names
+
+services:                                        # the containers we run
+  app:                                           # the Streamlit dashboard
+    build: .                                     # build the image from the Dockerfile in this folder
+    image: logpulse-app                          # name of the built image
+    ports:                                       # host:container port mapping
+      - "8501:8501"                              # open http://localhost:8501 in the browser
+    volumes:                                     # folders shared with the host
+      - ./data/processed:/app/data/processed:ro  # pipeline outputs, read only, never baked into the image
+    env_file:                                    # optional settings and API keys
+      - path: .env                               # copy .env.example to .env to use it
+        required: false                          # start fine when there is no .env
+    environment:                                 # these win over values in .env
+      OLLAMA_URL: http://ollama:11434            # the ollama service below; for Ollama on your host use http://host.docker.internal:11434
+    extra_hosts:                                 # lets host.docker.internal work on Linux too (Docker Desktop has it already)
+      - "host.docker.internal:host-gateway"      # maps the name to the host machine
+    restart: unless-stopped                      # come back after a crash or reboot, unless stopped by hand
+
+  ollama:                                        # local LLM server, so questions never leave the machine
+    image: ollama/ollama                         # official Ollama image
+    profiles: ["llm"]                            # only starts with: docker compose --profile llm up
+    ports:                                       # host:container port mapping
+      - "127.0.0.1:11434:11434"                  # reachable from this machine only (Ollama has no login); stop a host Ollama first if the port is taken
+    volumes:                                     # where downloaded models are kept
+      - ollama_models:/root/.ollama              # models survive container restarts (llama3.2:3b is about 2 GB)
+    restart: unless-stopped                      # come back after a crash or reboot, unless stopped by hand
+    # For an NVIDIA GPU, uncomment the four lines below (needs the NVIDIA container toolkit).
+    # deploy:                                    # resource settings
+    #   resources:                               # what the container may use
+    #     reservations:                          # reserve...
+    #       devices: [{driver: nvidia, count: all, capabilities: [gpu]}]  # ...all GPUs
+
+volumes:                                         # named volumes managed by Docker
+  ollama_models:                                 # holds the Ollama models
